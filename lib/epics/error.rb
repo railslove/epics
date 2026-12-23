@@ -370,7 +370,7 @@ class Epics::Error < StandardError
     }.freeze
 
     # Their Initialisation request carries the signature itself, so it is the action.
-    SIGNING_ORDER_TYPES = %w[HVE HVS].freeze
+    SIGNING_ORDER_TYPES = %w[HVE HVS SPR].freeze
 
     attr_reader :status, :reason_phrase, :body_excerpt, :phase, :order_type
 
@@ -389,8 +389,8 @@ class Epics::Error < StandardError
 
     # Whether sending the order again cannot make the bank act on it twice. A gateway can
     # answer with an error after the bank has accepted the request, so this is false when
-    # the failed request carried the order data of an upload or the signature of an HVE
-    # or HVS. Order data makes it false whatever the phase, and so does a request that no
+    # the failed request carried the order data of an upload or the signature of an HVE,
+    # HVS or SPR. Order data makes it false whatever the phase, and so does a request that no
     # Epics::Client method sent, as Epics cannot tell what it was. It does not say whether a
     # new attempt can succeed; check #status for that.
     def retryable?
