@@ -184,6 +184,11 @@ RSpec.describe Epics::Error::HTTPError do
         .not_to be_retryable
     end
 
+    it 'is false after the initialisation of an SPR, which carries the signature that suspends the subscriber' do
+      expect(described_class.new(503, '', request_known: true, phase: 'Initialisation', order_type: 'SPR'))
+        .not_to be_retryable
+    end
+
     it 'is true for HVE outside the initialisation, as only its initialisation carries the signature' do
       expect(described_class.new(503, '', request_known: true, phase: 'Receipt', order_type: 'HVE')).to be_retryable
     end

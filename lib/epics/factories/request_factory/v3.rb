@@ -293,6 +293,16 @@ class Epics::Factories::RequestFactory::V3 < Epics::Factories::RequestFactory::B
     create_btu(transaction_key, digest, 1, **{ service_name: 'SCI', msg_name: 'pain.001', filename: 'cip.pain.001.xxx.xml' }.merge(overrides))
   end
 
+  # EBICS 3.0 has no CTV or CIV: Verification of Payee is the service option VOI of SCT and
+  # SCI. The caller's options still apply, e.g. scope: or request_eds:.
+  def create_ctv(digest, transaction_key, **overrides)
+    create_cct(digest, transaction_key, **{ service_option: 'VOI' }.merge(overrides))
+  end
+
+  def create_civ(digest, transaction_key, **overrides)
+    create_cip(digest, transaction_key, **{ service_option: 'VOI' }.merge(overrides))
+  end
+
   def create_xe2(digest, transaction_key, **overrides)
     create_btu(transaction_key, digest, 1, **{ service_name: 'MCT', msg_name: 'pain.001', filename: 'xe2.pain.001.xxx.xml' }.merge(overrides))
   end

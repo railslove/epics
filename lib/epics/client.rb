@@ -280,6 +280,14 @@ class Epics::Client
     post(url, Epics::INI.new(self).to_xml, phase: nil, order_type: 'INI').body.ok?
   end
 
+  # Suspends this subscriber at the bank, e.g. when their keys may be compromised. The bank
+  # then rejects every order secured with these keys; only a reset by the bank and a new
+  # INI and HIA bring the subscriber back. Its only request carries the signature.
+  def SPR
+    res = post(url, Epics::SPR.new(self).to_xml, phase: 'Initialisation', order_type: 'SPR').body
+    [res.transaction_id, res.order_id]
+  end
+
   def HEV
     res = post(url, Epics::HEV.new(self).to_xml, phase: nil, order_type: nil).body
     res.doc.xpath('//xmlns:VersionNumber', xmlns: 'http://www.ebics.org/H000').each_with_object({}) do |node, versions|
@@ -398,6 +406,18 @@ class Epics::Client
 
   def CIP(document, **options)
     upload(Epics::CIP, document, **options)
+  end
+
+  # SEPA credit transfer with Verification of Payee. EBICS 2.5: order type CTV. EBICS 3.0
+  # has no such order type; there it is CCT with the service option VOI (BTF SCT/VOI).
+  def CTV(document, **options)
+    upload(Epics::CTV, document, **options)
+  end
+
+  # SEPA instant credit transfer with Verification of Payee. EBICS 2.5: order type CIV.
+  # EBICS 3.0: CIP with the service option VOI (BTF SCI/VOI).
+  def CIV(document, **options)
+    upload(Epics::CIV, document, **options)
   end
 
   def CCS(document, **options)

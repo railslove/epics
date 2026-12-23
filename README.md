@@ -366,12 +366,26 @@ it may only carry the group status, matched by `OrgnlMsgId` to the pain.001's `M
 
 On EBICS 2.5 pass the order type instead of the service hash, e.g. `e.HVE('N02A', 'CTV')`.
 
+EBICS 2.5 has order types of their own for these transfers: CTV (SEPA credit transfer with
+VoP) and CIV (SEPA instant credit transfer with VoP). `CTV` and `CIV` send them on EBICS 2.5;
+on EBICS 3.0 they send `CCT` and `CIP` with the service option `VOI` (BTF SCT/VOI and SCI/VOI),
+and the other options of `CCT` and `CIP` still apply:
+
+```ruby
+e.CTV(document)                                   # EBICS 2.5: CTV; EBICS 3.0: SCT/VOI
+e.CIV(document)                                   # EBICS 2.5: CIV; EBICS 3.0: SCI/VOI
+e.CTV(document, scope: nil, request_eds: true)    # EBICS 3.0, as above
+```
+
 ## Features
 
 ### Initialization
 
 - INI (Sends the public key of the electronic signature.)
 - HIA (Sends the public authentication (X002) and encryption (E002) keys.)
+- SPR (Suspends the subscriber, e.g. when their keys may be compromised. The bank then
+  rejects everything secured with these keys; only a reset by the bank and a new INI and HIA
+  bring the subscriber back.)
 
 ### Downloads
 
@@ -425,6 +439,9 @@ the download is rejected to the bank with a negative receipt and
 - CDB (Uploads a SEPA Direct Debit document of type B2B)
 - CDD (Uploads a SEPA Direct Debit document of type CORE)
 - CCT (Uploads a SEPA Credit document)
+- CTV (Uploads a SEPA Credit document with Verification of Payee; SCT/VOI on H005)
+- CIP (Uploads a SEPA Instant Credit document)
+- CIV (Uploads a SEPA Instant Credit document with Verification of Payee; SCI/VOI on H005)
 - YCT (Uploads a multi-currency credit transfer, H005 only)
 - ... more coming soon
 

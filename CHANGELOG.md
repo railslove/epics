@@ -1,3 +1,18 @@
+### Unreleased
+
+- [ENHANCEMENT] `Client#CTV` and `Client#CIV`: SEPA credit transfer and SEPA instant credit
+  transfer with Verification of Payee. On EBICS 2.5 they upload the order types CTV and CIV
+  (order attribute `OZHNN`); EBICS 3.0 has no such order types, so there they upload `CCT`
+  and `CIP` with the service option `VOI` (BTF SCT/VOI and SCI/VOI). Other options, e.g.
+  `scope:` or `request_eds:`, apply as for `CCT` and `CIP`
+- [ENHANCEMENT] `Client#SPR` suspends the subscriber at the bank, e.g. when their keys may
+  be compromised. It uploads the electronic signature only, over a dummy order of one
+  space: no order data, `NumSegments` 0, no transfer phase; order attribute `UZHNN` on
+  EBICS 2.5, admin order type `SPR` with its `DataDigest` on EBICS 3.0. It cannot be undone
+  by the client: the bank has to reset the subscriber
+- [ENHANCEMENT] `Epics::Error::HTTPError#retryable?` is `false` after the initialisation of
+  an `SPR`, which carries the signature
+
 ### 3.3.0
 
 - [ENHANCEMENT] `Epics::Error::HTTPError` tells whether sending the order again is safe.
